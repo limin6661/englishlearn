@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>组词记忆法学习体验设计</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg-light: #f7f9fc;
+        --bg-dark: #141a23;
+        --card-light: #ffffff;
+        --card-dark: #1f2933;
+        --primary: #3366ff;
+        --primary-dark: #274bdb;
+        --text-light: #1c2633;
+        --text-dark: #e6ecf5;
+        --muted-light: #5f6b7d;
+        --muted-dark: #9aa5b1;
+        font-family: "Inter", "PingFang SC", "Microsoft Yahei", sans-serif;
+        background: var(--bg-light);
+        color: var(--text-light);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          background: var(--bg-dark);
+          color: var(--text-dark);
+        }
+      }
+
+      body {
+        margin: 0;
+        background: inherit;
+        color: inherit;
+      }
+
+      .page {
+        display: flex;
+        min-height: 100vh;
+        flex-direction: column;
+      }
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        backdrop-filter: blur(12px);
+        background: color-mix(in srgb, var(--bg-light) 85%, transparent);
+        border-bottom: 1px solid color-mix(in srgb, var(--muted-light) 10%, transparent);
+        padding: 1rem 5vw;
+      }
+
+      header nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+      }
+
+      .brand {
+        font-weight: 700;
+        font-size: 1.1rem;
+        letter-spacing: 0.03em;
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+      }
+
+      .nav-links a {
+        text-decoration: none;
+        color: inherit;
+        font-weight: 500;
+        font-size: 0.95rem;
+      }
+
+      .hero {
+        padding: 4rem 5vw 3rem;
+        display: grid;
+        gap: 2rem;
+      }
+
+      .hero h1 {
+        font-size: clamp(2rem, 3vw + 1rem, 3rem);
+        margin: 0;
+        line-height: 1.2;
+      }
+
+      .hero p {
+        max-width: 680px;
+        color: var(--muted-light);
+        margin: 0;
+        font-size: 1.05rem;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+
+      .hero-actions button {
+        padding: 0.85rem 1.8rem;
+        border-radius: 999px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 1rem;
+      }
+
+      .hero-actions .primary {
+        background: var(--primary);
+        color: white;
+      }
+
+      .hero-actions .ghost {
+        background: transparent;
+        color: inherit;
+        border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+      }
+
+      main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 3rem;
+        padding: 0 5vw 4rem;
+      }
+
+      section {
+        display: grid;
+        gap: 1.5rem;
+      }
+
+      .section-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .section-title h2 {
+        margin: 0;
+        font-size: 1.8rem;
+      }
+
+      .section-title p {
+        margin: 0;
+        color: var(--muted-light);
+      }
+
+      .category-grid {
+        display: grid;
+        gap: 1.5rem;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      }
+
+      .category-card {
+        background: color-mix(in srgb, var(--card-light) 88%, transparent);
+        border-radius: 20px;
+        padding: 1.8rem;
+        display: grid;
+        gap: 1rem;
+        border: 1px solid color-mix(in srgb, var(--muted-light) 12%, transparent);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        cursor: pointer;
+      }
+
+      .category-card:hover,
+      .category-card:focus-visible,
+      .category-card.active {
+        transform: translateY(-6px);
+        box-shadow: 0 16px 28px -18px rgba(51, 102, 255, 0.45);
+        border-color: var(--primary);
+      }
+
+      .category-card h3 {
+        margin: 0;
+        font-size: 1.25rem;
+      }
+
+      .category-card span {
+        font-size: 0.85rem;
+        color: var(--muted-light);
+      }
+
+      .group-browser {
+        display: grid;
+        gap: 2rem;
+      }
+
+      .group-browser__panels {
+        display: grid;
+        gap: 1.5rem;
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      @media (min-width: 960px) {
+        .group-browser__panels {
+          grid-template-columns: 320px minmax(0, 1fr);
+        }
+      }
+
+      .group-list,
+      .group-detail {
+        background: color-mix(in srgb, var(--card-light) 92%, transparent);
+        border-radius: 24px;
+        padding: 1.8rem;
+        border: 1px solid color-mix(in srgb, var(--muted-light) 15%, transparent);
+        display: grid;
+        gap: 1.25rem;
+      }
+
+      .group-list ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      .group-list button {
+        background: transparent;
+        border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+        border-radius: 14px;
+        padding: 0.75rem 1rem;
+        font-size: 0.95rem;
+        text-align: left;
+        cursor: pointer;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+      }
+
+      .group-list button:hover,
+      .group-list button.active {
+        border-color: var(--primary);
+        background: color-mix(in srgb, var(--primary) 12%, transparent);
+      }
+
+      .chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .chip {
+        border-radius: 999px;
+        padding: 0.35rem 0.9rem;
+        background: color-mix(in srgb, var(--primary) 12%, transparent);
+        color: var(--primary-dark);
+        font-size: 0.85rem;
+      }
+
+      .word-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 0.75rem;
+      }
+
+      .word-card {
+        border-radius: 16px;
+        padding: 1rem;
+        background: color-mix(in srgb, var(--card-light) 98%, transparent);
+        border: 1px solid color-mix(in srgb, var(--muted-light) 14%, transparent);
+        display: grid;
+        gap: 0.35rem;
+      }
+
+      .word-card strong {
+        font-size: 1.05rem;
+      }
+
+      .word-card span {
+        font-size: 0.85rem;
+        color: var(--muted-light);
+      }
+
+      .definition {
+        font-size: 0.9rem;
+        line-height: 1.4;
+      }
+
+      .examples {
+        display: grid;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+        color: var(--muted-light);
+      }
+
+      .difference {
+        border-top: 1px solid color-mix(in srgb, var(--muted-light) 15%, transparent);
+        padding-top: 1.2rem;
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      .difference h4 {
+        margin: 0;
+        font-size: 1rem;
+      }
+
+      .difference ul {
+        margin: 0;
+        padding-left: 1.2rem;
+        display: grid;
+        gap: 0.4rem;
+      }
+
+      .difference li {
+        line-height: 1.4;
+      }
+
+      .learning-flow {
+        display: grid;
+        gap: 1rem;
+      }
+
+      .flow-steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+      }
+
+      .step {
+        border-radius: 18px;
+        padding: 1.4rem;
+        background: color-mix(in srgb, var(--card-light) 94%, transparent);
+        border: 1px solid color-mix(in srgb, var(--muted-light) 12%, transparent);
+        display: grid;
+        gap: 0.6rem;
+      }
+
+      .step strong {
+        font-size: 1.1rem;
+      }
+
+      footer {
+        padding: 2rem 5vw;
+        border-top: 1px solid color-mix(in srgb, var(--muted-light) 12%, transparent);
+        color: var(--muted-light);
+        font-size: 0.85rem;
+      }
+
+      @media (max-width: 640px) {
+        header nav {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .hero-actions {
+          width: 100%;
+        }
+
+        .hero-actions button {
+          flex: 1 1 auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <nav>
+          <div class="brand">EnglishLearn · 组词记忆</div>
+          <div class="nav-links">
+            <a href="#categories">记忆维度</a>
+            <a href="#browser">词组浏览</a>
+            <a href="#flow">学习流程</a>
+          </div>
+        </nav>
+      </header>
+      <div class="hero">
+        <div>
+          <h1>用组词记忆法，构建多维词汇网络</h1>
+          <p>
+            针对四类记忆维度——词义相近、词形相近、词根扩展、主题归类，
+            通过组词对比与差异提示，帮助学习者在上下文中理解并掌握词汇，
+            同时兼顾移动端与桌面端的流畅体验。
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button class="primary">开始学习</button>
+          <button class="ghost">试用体验</button>
+        </div>
+      </div>
+      <main>
+        <section id="categories">
+          <div class="section-title">
+            <h2>四大记忆维度</h2>
+            <p>从关联中记忆，建立语义、词形、词根与主题的多重联系。</p>
+          </div>
+          <div class="category-grid" role="tablist" aria-label="记忆维度">
+            <article
+              class="category-card active"
+              data-category="synonymous"
+              tabindex="0"
+              role="tab"
+              aria-selected="true"
+            >
+              <span>Synonymous · 词义相近</span>
+              <h3>同义词组对比</h3>
+              <p>
+                聚焦语义的细微差别与搭配场景，通过对比例句掌握用法。
+              </p>
+            </article>
+            <article
+              class="category-card"
+              data-category="homographic"
+              tabindex="0"
+              role="tab"
+              aria-selected="false"
+            >
+              <span>Homographic · 词形相近</span>
+              <h3>易混拼写辨析</h3>
+              <p>同源或形似词汇集中呈现，突出拼写陷阱与语义区分。</p>
+            </article>
+            <article
+              class="category-card"
+              data-category="morphological"
+              tabindex="0"
+              role="tab"
+              aria-selected="false"
+            >
+              <span>Morphological · 词根扩展</span>
+              <h3>词根族谱扩展</h3>
+              <p>围绕词根和词缀构建词族，理解构词规律与语义迁移。</p>
+            </article>
+            <article
+              class="category-card"
+              data-category="thematic"
+              tabindex="0"
+              role="tab"
+              aria-selected="false"
+            >
+              <span>Thematic · 主题归类</span>
+              <h3>场景主题归纳</h3>
+              <p>以生活场景或学科主题为线索，批量掌握相关词汇。</p>
+            </article>
+          </div>
+        </section>
+        <section id="browser" class="group-browser">
+          <div class="section-title">
+            <h2>词组浏览与细节对比</h2>
+            <p>点击左侧组别，右侧呈现词卡、差异点与应用提示。</p>
+          </div>
+          <div class="group-browser__panels">
+            <aside class="group-list" aria-label="词组列表">
+              <header>
+                <h3>组别主题</h3>
+                <p class="muted">按记忆维度自动聚合，支持快速切换。</p>
+              </header>
+              <ul id="groupList"></ul>
+            </aside>
+            <article class="group-detail" aria-live="polite">
+              <header>
+                <div class="chip-row">
+                  <span class="chip" id="groupType"></span>
+                  <span class="chip" id="groupTheme"></span>
+                </div>
+                <h3 id="groupTitle">选择左侧组别查看详情</h3>
+                <p id="groupRationale"></p>
+              </header>
+              <section>
+                <h4>词卡总览</h4>
+                <div class="word-grid" id="wordGrid"></div>
+              </section>
+              <section class="difference" id="differenceSection">
+                <h4>差异点提示</h4>
+                <div id="differenceList"></div>
+              </section>
+            </article>
+          </div>
+        </section>
+        <section id="flow" class="learning-flow">
+          <div class="section-title">
+            <h2>推荐学习流程</h2>
+            <p>结合“探索—练习—巩固”三阶段，兼顾理解与记忆。</p>
+          </div>
+          <div class="flow-steps">
+            <div class="step">
+              <strong>1. 探索</strong>
+              <p>
+                选择维度与组别，浏览词卡、差异点与例句，理解关联逻辑。
+              </p>
+            </div>
+            <div class="step">
+              <strong>2. 练习</strong>
+              <p>
+                通过填空、配对或语境造句练习加深记忆，可接入自适应题目。
+              </p>
+            </div>
+            <div class="step">
+              <strong>3. 巩固</strong>
+              <p>
+                结合复习提醒、主题回顾与语块输出，强化长时记忆。
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer>© 2024 EnglishLearn. Designed for responsive vocabulary mastery.</footer>
+    </div>
+    <script>
+      const datasets = {
+        synonymous: [
+          {
+            group_type: "synonymous",
+            group_theme: "表示尺寸或数量大的形容词",
+            group_words: ["big", "large", "huge", "enormous", "immense", "vast", "giant"],
+            entries: [
+              {
+                word: "big",
+                part_of_speech: "adj.",
+                definition: "大的；重要的",
+                examples: [
+                  { en: "He lives in a big house.", zh: "他住在一所大房子里。" },
+                ],
+              },
+              {
+                word: "large",
+                part_of_speech: "adj.",
+                definition: "大的；大量的",
+                examples: [
+                  { en: "A large number of people attended.", zh: "大量的人出席了。" },
+                ],
+              },
+              {
+                word: "huge",
+                part_of_speech: "adj.",
+                definition: "巨大的；庞大的",
+                examples: [
+                  { en: "A huge wave swept over the deck.", zh: "一个巨浪扫过甲板。" },
+                ],
+              },
+              {
+                word: "enormous",
+                part_of_speech: "adj.",
+                definition: "巨大的；庞大的",
+                examples: [
+                  { en: "She earned an enormous sum of money.", zh: "她赚了一大笔钱。" },
+                ],
+              },
+              {
+                word: "immense",
+                part_of_speech: "adj.",
+                definition: "广大的；巨大的",
+                examples: [
+                  {
+                    en: "The immense universe is full of mysteries.",
+                    zh: "浩瀚的宇宙充满了奥秘。",
+                  },
+                ],
+              },
+              {
+                word: "vast",
+                part_of_speech: "adj.",
+                definition: "广阔的；巨大的",
+                examples: [
+                  {
+                    en: "The vast plains stretch for hundreds of miles.",
+                    zh: "广阔的平原绵延数百英里。",
+                  },
+                ],
+              },
+              {
+                word: "giant",
+                part_of_speech: "adj.",
+                definition: "巨大的；庞大的",
+                examples: [
+                  { en: "A giant redwood tree.", zh: "一棵巨大的红杉树。" },
+                ],
+              },
+            ],
+            difference_points: [
+              {
+                aspect: "强度与常用性",
+                explanation:
+                  "`big` 和 `large` 是最常用和最通用的词，可以互换使用。`huge`, `enormous`, `immense`, `giant` 强调程度更高，表示“巨大的”。`vast` 通常用来形容广阔的空间、区域或数量。",
+                examples: [
+                  { en: "A big/large crowd.", zh: "一大群人。" },
+                  { en: "A huge/enormous/immense mistake.", zh: "一个巨大的错误。" },
+                  { en: "A vast desert/ocean.", zh: "一片广阔的沙漠/海洋。" },
+                  { en: "A giant corporation.", zh: "一个庞大的公司。" },
+                ],
+              },
+            ],
+            rationale: "这些形容词都用于描述尺寸、数量或程度上的“大”，但在强度、正式程度和适用对象上存在细微差别。",
+          },
+          {
+            group_type: "synonymous",
+            group_theme: "表示“看”或“注视”的动词",
+            group_words: ["look", "see", "watch", "stare", "gaze", "glance", "glare"],
+            entries: [
+              {
+                word: "look",
+                part_of_speech: "v.",
+                definition: "看；瞧",
+                examples: [{ en: "Look at the blackboard.", zh: "看黑板。" }],
+              },
+              {
+                word: "see",
+                part_of_speech: "v.",
+                definition: "看见；看到",
+                examples: [{ en: "I can see a bird in the tree.", zh: "我能看见树上有一只鸟。" }],
+              },
+              {
+                word: "watch",
+                part_of_speech: "v.",
+                definition: "观看；注视",
+                examples: [{ en: "They are watching a football match.", zh: "他们正在看一场足球比赛。" }],
+              },
+              {
+                word: "stare",
+                part_of_speech: "v.",
+                definition: "凝视；盯着看",
+                examples: [{ en: "Don't stare at people like that.", zh: "不要那样盯着人看。" }],
+              },
+              {
+                word: "gaze",
+                part_of_speech: "v.",
+                definition: "凝视；注视",
+                examples: [{ en: "She sat gazing out of the window.", zh: "她坐着凝视窗外。" }],
+              },
+              {
+                word: "glance",
+                part_of_speech: "v.",
+                definition: "匆匆一看；瞥一眼",
+                examples: [{ en: "He glanced at his watch.", zh: "他瞥了一眼手表。" }],
+              },
+              {
+                word: "glare",
+                part_of_speech: "v.",
+                definition: "怒视；瞪眼",
+                examples: [{ en: "They didn't fight, but they glared at each other.", zh: "他们没打架，但互相怒视着对方。" }],
+              },
+            ],
+            difference_points: [
+              {
+                aspect: "动作的持续性与意图",
+                explanation:
+                  "`see` 强调“看见”的结果，是无意识的。`look` 强调“看”的动作，是有意识的。`watch` 强调“观看”移动或变化的事物，持续时间较长。`stare` 和 `gaze` 都表示长时间地看，但 `stare` 常因好奇、惊讶而显得无礼，而 `gaze` 常因惊奇、欣赏而显得出神。`glance` 指非常短暂地看。`glare` 带有愤怒或敌意地看。",
+                examples: [
+                  { en: "I looked but saw nothing.", zh: "我看了，但什么也没看见。" },
+                  { en: "Watch the children while I'm away.", zh: "我不在的时候，照看一下孩子们。" },
+                  { en: "He stared at the strange tattoo.", zh: "他盯着那个奇怪的纹身看。" },
+                  { en: "She gazed at the stars.", zh: "她凝视着星星。" },
+                  { en: "She glanced over the letter.", zh: "她匆匆浏览了那封信。" },
+                  { en: "He glared at me in anger.", zh: "他愤怒地瞪着我。" },
+                ],
+              },
+            ],
+            rationale: "这些动词都与视觉活动有关，但各自描述了不同的“看”的方式、持续时间和伴随的情感。",
+          },
+        ],
+        homographic: [],
+        morphological: [],
+        thematic: [],
+      };
+
+      const i18n = {
+        synonymous: "Synonymous · 词义相近",
+        homographic: "Homographic · 词形相近",
+        morphological: "Morphological · 词根扩展",
+        thematic: "Thematic · 主题归类",
+      };
+
+      const groupList = document.getElementById("groupList");
+      const groupTitle = document.getElementById("groupTitle");
+      const groupType = document.getElementById("groupType");
+      const groupTheme = document.getElementById("groupTheme");
+      const groupRationale = document.getElementById("groupRationale");
+      const wordGrid = document.getElementById("wordGrid");
+      const differenceSection = document.getElementById("differenceSection");
+      const differenceList = document.getElementById("differenceList");
+      const categoryCards = document.querySelectorAll(".category-card");
+
+      const renderGroupList = (category) => {
+        groupList.innerHTML = "";
+        const groups = datasets[category] || [];
+        if (!groups.length) {
+          const empty = document.createElement("p");
+          empty.textContent = "尚未导入该类别的组词，请稍后添加 JSON 数据。";
+          empty.style.color = "var(--muted-light)";
+          groupList.appendChild(empty);
+          resetDetail(category);
+          return;
+        }
+
+        groups.forEach((group, index) => {
+          const item = document.createElement("li");
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = `${group.group_theme} · ${group.group_words.length} 词`;
+          button.addEventListener("click", () => {
+            document
+              .querySelectorAll(".group-list button")
+              .forEach((btn) => btn.classList.remove("active"));
+            button.classList.add("active");
+            renderGroupDetail(group);
+          });
+          if (index === 0) {
+            button.classList.add("active");
+            renderGroupDetail(group);
+          }
+          item.appendChild(button);
+          groupList.appendChild(item);
+        });
+      };
+
+      const resetDetail = (category) => {
+        groupType.textContent = i18n[category];
+        groupTheme.textContent = "等待导入数据";
+        groupTitle.textContent = "尚未选择词组";
+        groupRationale.textContent = "导入 JSON 数据后，将在此展示词组详情、差异点与例句。";
+        wordGrid.innerHTML = "";
+        differenceList.innerHTML = "";
+        differenceSection.style.display = "none";
+      };
+
+      const renderGroupDetail = (group) => {
+        groupType.textContent = i18n[group.group_type];
+        groupTheme.textContent = group.group_theme;
+        groupTitle.textContent = `${group.group_theme}（${group.group_words.join(" · ")}）`;
+        groupRationale.textContent = group.rationale;
+
+        wordGrid.innerHTML = "";
+        group.entries.forEach((entry) => {
+          const card = document.createElement("div");
+          card.className = "word-card";
+          card.innerHTML = `
+            <div>
+              <strong>${entry.word}</strong>
+              <span>${entry.part_of_speech}</span>
+            </div>
+            <div class="definition">${entry.definition}</div>
+            <div class="examples">
+              ${entry.examples
+                .map(
+                  (example) => `
+                    <div>
+                      <div>${example.en}</div>
+                      <div>${example.zh}</div>
+                    </div>
+                  `
+                )
+                .join("")}
+            </div>
+          `;
+          wordGrid.appendChild(card);
+        });
+
+        differenceList.innerHTML = "";
+        if (group.difference_points?.length) {
+          differenceSection.style.display = "grid";
+          group.difference_points.forEach((point) => {
+            const wrapper = document.createElement("section");
+            wrapper.innerHTML = `
+              <h4>${point.aspect}</h4>
+              <p>${point.explanation}</p>
+              <ul>
+                ${point.examples
+                  .map((example) => `<li>${example.en} — ${example.zh}</li>`)
+                  .join("")}
+              </ul>
+            `;
+            differenceList.appendChild(wrapper);
+          });
+        } else {
+          differenceSection.style.display = "none";
+        }
+      };
+
+      categoryCards.forEach((card) => {
+        card.addEventListener("click", () => {
+          categoryCards.forEach((item) => {
+            item.classList.remove("active");
+            item.setAttribute("aria-selected", "false");
+          });
+          card.classList.add("active");
+          card.setAttribute("aria-selected", "true");
+          const category = card.dataset.category;
+          renderGroupList(category);
+        });
+
+        card.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            card.click();
+          }
+        });
+      });
+
+      renderGroupList("synonymous");
+    </script>
+  </body>
+</html>
